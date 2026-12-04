@@ -126,9 +126,9 @@
         <!-- <div class="mb-3">
           <v-divider style="padding: 0 18px"></v-divider>
         </div> -->
-        <!-- <div class="text-center mb-3">
-          <v-btn class="text-center btn-logout" @click="$router.push('/verify_phone')">Logout</v-btn>
-        </div> -->
+        <div class="text-center mb-3">
+          <v-btn class="text-center btn-logout" :loading="logging_out" @click="logout">ออกจากระบบ</v-btn>
+        </div>
         <v-spacer></v-spacer>
         <div style="display: flex; flex-direction: column; align-items: center">
           <span style="font-size:12px; font-weight: 400; ">Powered by</span>
@@ -152,7 +152,8 @@ export default {
   data() {
     return {
       check_card : 0,
-      loading : false
+      loading : false,
+      logging_out : false
     };
   },
   computed: {
@@ -172,6 +173,19 @@ export default {
       console.log(profile_ref_code);
       await navigator.clipboard.writeText(profile_ref_code);
       alert('คัดลอก')
+    },
+    async logout() {
+      this.logging_out = true
+      // Real logout. The `logged_out` flag makes index.vue skip auto-login on
+      // next open (otherwise the LINE identity would log the user straight back
+      // in). The flag is cleared again when they explicitly log in (OTP flow).
+      try {
+        localStorage.setItem('logged_out', '1')
+        localStorage.removeItem('ref_code')
+        localStorage.removeItem('otp_ref_with_line_user_id')
+      } catch (e) {}
+      try { await this.$auth.logout() } catch (e) {}
+      this.$router.push('/verify_phone')
     }
   },
   mounted() {

@@ -146,6 +146,7 @@ export default {
         if (this.$refs.verify_id_card.validate()) {
           localStorage.setItem("ref_code", this.user.otp_verify.otp_ref);
           localStorage.setItem("otp_ref_with_line_user_id", this.user.otp_verify.otp_ref + this.user.line_user_id)
+          localStorage.removeItem('logged_out') // explicit login -> re-enable auto-login
           this.loading = true
           let res = await this.$axios.post(`/auth/verify_phone_number_and_identity`, this.form)
           let data = res.data

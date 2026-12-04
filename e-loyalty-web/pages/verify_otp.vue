@@ -130,6 +130,7 @@ export default {
             console.log('else');
             localStorage.setItem("ref_code", this.otp_verify.otp_ref);
             localStorage.setItem("otp_ref_with_line_user_id", this.otp_verify.otp_ref + this.line_user_id)
+            localStorage.removeItem('logged_out') // explicit login -> re-enable auto-login
             return this.$router.push('/register')
           }
         } else {

@@ -61,6 +61,15 @@ export default {
       try {
         this.loading = true;
 
+        // If the user explicitly logged out, do NOT auto-login (otherwise the
+        // LINE identity would log them straight back in). Cleared when they log
+        // in again via the OTP flow.
+        if (localStorage.getItem('logged_out') === '1') {
+          this.$remoteLog('[INDEX] logged_out flag set -> skip auto-login');
+          this.loading = false;
+          return this.$router.push('/verify_phone');
+        }
+
         // Always try to log in with the current LINE identity.
         // The backend logs returning members in by their already-linked LINE UID
         // (no OTP); only brand-new / unlinked LINE accounts get "Not Member" and
