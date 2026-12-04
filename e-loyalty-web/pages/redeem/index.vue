@@ -1,37 +1,32 @@
 <template>
-  <div  class="content">
+  <div class="content">
     <div @click="$router.push(`/home`)" class="icon-back">
       <v-icon style="color:#fff;">mdi-keyboard-backspace</v-icon>
     </div>
-    <v-form ref="form" @submit.prevent="submit" class="h-100">
-      <div class="warpper-content d-flex flex-column justify-between">
-        <div>
-          <div class="text-center mb-3" style="margin-top: 50px">
-            <span class="text-title">กรอกรหัสคูปองเพื่อรับคูปอง</span>
-          </div>
-          <div class="mb-8">
-            <span class="mb-2">กรอกรหัสคูปองสำหรับรับคูปอง</span>
-            <input class="text-input mb-3" v-model="form.coupon_code" placeholder="กรอกรหัสคูปอง">
-            <span class="error-message">{{ error_message }}</span>
-          </div>
-          <!-- <div>
-            <span>เงื่อนไข</span>
-            <ol type="1">
-              <li>ฉันตกลงที่จะรับข่าวสารจากและโปรโมชั่นต่างๆ จาก JPoint และ บริษัทต่างๆ ที่อยู่ในเครือของ Jaymart group</li>
-              <li>ฉันตกลงที่จะรับข่าวสารจากและโปรโมชั่นต่างๆ จาก JPoint และ บริษัทต่างๆ ที่อยู่ในเครือของ Jaymart group</li>
-            </ol>
-          </div> -->
+    <v-form ref="form" @submit.prevent="submit" class="redeem-form">
+      <div class="redeem-card">
+        <div class="redeem-icon">
+          <v-icon size="36" color="#5CA376">mdi-ticket-confirmation-outline</v-icon>
         </div>
-        <v-spacer></v-spacer>
-        <div class="text-center mb-2">
-          <v-btn class="btn btn-submit" @click="$router.push('/redeem/scan')">scan qr <v-icon class="ms-2">mdi-qrcode-scan</v-icon>
-          </v-btn>
-          <!-- <v-btn class="btb btb-">สแกน QR</v-btn> -->
-        </div>
-        <div class="text-center">
-          <v-btn class="btn btn-submit" type="submit">ตกลง</v-btn>
-          <!-- <v-btn class="btb btb-">สแกน QR</v-btn> -->
-        </div>
+        <span class="redeem-title">กรอกรหัสคูปอง</span>
+        <span class="redeem-sub">ใส่รหัสที่ได้รับ เพื่อรับคูปองหรือสิทธิพิเศษ</span>
+
+        <input
+          class="code-input"
+          v-model="form.coupon_code"
+          placeholder="กรอกรหัสที่นี่"
+          autocomplete="off"
+          @input="error_message = ''"
+        >
+        <span v-if="error_message" class="error-message">{{ error_message }}</span>
+
+        <v-btn block depressed class="btn-primary" type="submit">ใช้รหัส</v-btn>
+
+        <div class="redeem-or"><span>หรือ</span></div>
+
+        <v-btn block depressed outlined class="btn-secondary" @click="$router.push('/redeem/scan')">
+          <v-icon size="20" class="me-2">mdi-qrcode-scan</v-icon> สแกน QR
+        </v-btn>
       </div>
     </v-form>
   </div>
@@ -94,61 +89,130 @@ export default {
 
 <style scoped>
 .content {
-  height: 100vh;
+  min-height: 100vh;
   position: relative;
   background-color: #AEDC91;
+  display: flex;
 }
 .icon-back {
   position: absolute;
-  top: 10px;
-  width: 36px;
-  height: 36px;
-  left: 10px;
+  top: 12px;
+  left: 12px;
+  width: 38px;
+  height: 38px;
   z-index: 100;
   border-radius: 50px;
   background-color: #262626;
   display: flex;
-  align-content: center;
+  align-items: center;
   justify-content: center;
+  cursor: pointer;
 }
-.warpper-content{
-  padding: 18px;
-  height: 100%;
-}
-.warpper-image {
-  height: 250px;
+.redeem-form {
   width: 100%;
-  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px 32px;
 }
-.text-title {
-  font-size: 24px;
-  display: block;
+.redeem-card {
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 32px 22px 26px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.10);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: 'LINE Seed Sans TH App', sans-serif !important;
+}
+.redeem-icon {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #EAF4EA;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+.redeem-title {
+  font-size: 20px;
   font-weight: 700;
+  color: #222222;
 }
-.text-condition {
-  font-size: 14px;
-  font-weight: 400;
-  display: block;
+.redeem-sub {
+  font-size: 13px;
+  color: #8a958a;
+  margin-top: 6px;
+  margin-bottom: 22px;
+  text-align: center;
 }
-.text-input {
-  height: 54px;
+.code-input {
   width: 100%;
-  border: 1px solid #DCE2EF;
-  background-color: #ffffff;
-  border-radius: 10px;
-  padding: 0 15px;
+  height: 54px;
+  border: 1.5px solid #E3E8E1;
+  background: #FAFBFA;
+  border-radius: 12px;
+  padding: 0 16px;
+  font-size: 16px;
+  text-align: center;
+  letter-spacing: 1px;
+  font-family: 'LINE Seed Sans TH App', sans-serif !important;
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
-.btn {
-  width: 80% !important;
-  height: 69px !important;
-  border-radius: 50px;
+.code-input:focus {
+  outline: none;
+  border-color: #90C897;
+  background: #ffffff;
 }
-.btn-submit {
+.code-input::placeholder {
+  color: #aab3a5;
+  letter-spacing: normal;
+}
+.error-message {
+  color: #d64545;
+  font-size: 12px;
+  align-self: flex-start;
+  margin-top: 8px;
+}
+.btn-primary {
+  width: 100% !important;
+  height: 52px !important;
+  border-radius: 14px !important;
   background-color: #000000 !important;
-  color: #ffffff !important
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  margin-top: 18px;
 }
-.btn-qr-scan {
-  background-color: #CCE9B980;
+.redeem-or {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  color: #aab3a5;
+  font-size: 12px;
+  margin: 16px 0 12px;
 }
-
+.redeem-or::before,
+.redeem-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #ebefe9;
+}
+.redeem-or span {
+  padding: 0 12px;
+}
+.btn-secondary {
+  width: 100% !important;
+  height: 50px !important;
+  border-radius: 14px !important;
+  border: 1.5px solid #d9d9d9 !important;
+  color: #262626 !important;
+  background: #ffffff !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+}
 </style>
