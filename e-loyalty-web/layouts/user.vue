@@ -12,41 +12,26 @@
       <Nuxt />
       <div class="warpper-footer">
         <div class="warpper-footer-button" @click="$router.push('/privilege')">
-          <div class="warpper-image">
-            <img 
-              :src="$route.path === '/privilege' ? require('~/assets/images/footer/gift-active.svg') : require('~/assets/images/footer/gift.svg')"
-              alt=""
-              class="w-100"
-            >
+          <div class="nav-icon">
+            <img :src="$route.path === '/privilege' ? require('~/assets/images/footer/gift-active.svg') : require('~/assets/images/footer/gift.svg')" alt="">
           </div>
           <span :class="`${$route.path === '/privilege' ? 'active-text' : ''} text-button`">Rewards</span>
         </div>
         <div class="warpper-footer-button" @click="$router.push('/home')">
-          <div class="warpper-image-logo">
-            <img 
-              :src="$route.path === '/home' ? require('~/assets/images/footer/logo-active.svg') : require('~/assets/images/footer/logo.svg')"
-              alt=""
-              class="w-100"
-            >
+          <div class="nav-icon">
+            <img :src="$route.path === '/home' ? require('~/assets/images/footer/logo-active.svg') : require('~/assets/images/footer/logo.svg')" alt="">
           </div>
+          <span :class="`${$route.path === '/home' ? 'active-text' : ''} text-button`">Home</span>
         </div>
-        <div class="warpper-footer-button" @click="$router.push('/coupon')" >
-          <div class="warpper-image">
-            <img 
-              :src="$route.path === '/coupon' ? require('~/assets/images/footer/coupon-active.svg') : require('~/assets/images/footer/coupon.svg')"
-              alt=""
-              class="w-100"
-            >
+        <div class="warpper-footer-button" @click="$router.push('/coupon')">
+          <div class="nav-icon">
+            <img :src="$route.path === '/coupon' ? require('~/assets/images/footer/coupon-active.svg') : require('~/assets/images/footer/coupon.svg')" alt="">
           </div>
           <span :class="`${$route.path === '/coupon' ? 'active-text' : ''} text-button`">My Coupon</span>
         </div>
         <div class="warpper-footer-button" @click="$router.push('/profile')">
-          <div class="warpper-image">
-            <img 
-              :src="$route.path === '/profile' ? require('~/assets/images/footer/person-active.svg') : require('~/assets/images/footer/person.svg')"
-              alt=""
-              class="w-100"
-            >
+          <div class="nav-icon">
+            <img :src="$route.path === '/profile' ? require('~/assets/images/footer/person-active.svg') : require('~/assets/images/footer/person.svg')" alt="">
           </div>
           <span :class="`${$route.path === '/profile' ? 'active-text' : ''} text-button`">My Profile</span>
         </div>
@@ -95,37 +80,48 @@ export default {
 .warpper-footer {
   background-color: #AEDC91;
   display: flex;
-  justify-content: space-evenly;
+  justify-content: space-around;
   height: 90px;
   align-items: center;
   position: absolute;
   width: 100%;
-  border-radius: 50px 50px 0px 0px;
+  border-radius: 32px 32px 0px 0px;
   bottom: 0;
   z-index: 10; /* was unset -> content (z-index:1) overlapped the footer and ate taps */
 }
-.warpper-image-logo {
-  width: 28px;
-  height: 43px;
-}
 .warpper-footer-button {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  gap: 4px;
   cursor: pointer;
+  transition: transform 0.12s ease;
 }
-.warpper-image {
-  width: 28px;
-  height: 28px;
+.warpper-footer-button:active {
+  transform: scale(0.92);
+}
+.nav-icon {
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.nav-icon img {
+  height: 26px;
+  width: auto;
+  object-fit: contain;
 }
 .text-button {
   font-family: 'LINE Seed Sans TH App', sans-serif !important;
-  color: #757575;
+  color: #5a6b55;
   font-size: 10px !important;
-  font-weight: 400;
-  line-height: 2;
+  font-weight: 500;
+  line-height: 1.2;
 }
 .active-text {
-  color : #000000 !important; 
+  color: #1f3d2b !important;
+  font-weight: 700;
 }
 </style>
