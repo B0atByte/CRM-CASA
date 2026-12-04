@@ -1,0 +1,87 @@
+{
+ "0811111111": {
+  "accountNumber": "JPTEST000001",
+  "memberCode": "JPTEST000001",
+  "telephone": "0811111111",
+  "identityCardNumber": "1111111111111",
+  "firstName": "[TEST]",
+  "lastName": "Nan",
+  "tier": {
+   "name": "Classic"
+  },
+  "credits": [
+   {
+    "creditType": "POINT",
+    "creditAmount": 380
+   }
+  ]
+ },
+ "0639216822": {
+  "accountNumber": "JPTEST000002",
+  "memberCode": "JPTEST000002",
+  "telephone": "0639216822",
+  "identityCardNumber": "1749800298977",
+  "firstName": "[TEST]",
+  "lastName": "Member",
+  "tier": {
+   "name": "Classic"
+  },
+  "credits": [
+   {
+    "creditType": "POINT",
+    "creditAmount": 380
+   }
+  ]
+ },
+ "0999900001": {
+  "accountNumber": "JPTEST000003",
+  "memberCode": "JPTEST000003",
+  "telephone": "0999900001",
+  "identityCardNumber": "1111111111111",
+  "firstName": "SMOKE",
+  "lastName": "TEST",
+  "tier": {
+   "name": "Classic"
+  },
+  "credits": [
+   {
+    "creditType": "POINT",
+    "creditAmount": 490
+   }
+  ]
+ },
+ "0990001234": {
+  "accountNumber": "JPTEST000004",
+  "memberCode": "JPTEST000004",
+  "telephone": "0990001234",
+  "identityCardNumber": "1000000000001",
+  "firstName": "ZZZTEST",
+  "lastName": "REDEEM",
+  "tier": {
+   "name": "Classic"
+  },
+  "credits": [
+   {
+    "creditType": "POINT",
+    "creditAmount": 700
+   }
+  ]
+ },
+ "0990009999": {
+  "accountNumber": "JPTEST000005",
+  "memberCode": "JPTEST000005",
+  "telephone": "0990009999",
+  "identityCardNumber": "1000000000009",
+  "firstName": "เดโม",
+  "lastName": "ทดสอบ",
+  "tier": {
+   "name": "Classic"
+  },
+  "credits": [
+   {
+    "creditType": "POINT",
+    "creditAmount": 700
+   }
+  ]
+ }
+}

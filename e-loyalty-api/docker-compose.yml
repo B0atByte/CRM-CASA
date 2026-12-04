@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  e-loyalty-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: e-loyalty-api
+    restart: always
+    ports:
+      - "4501:4501"
+    environment:
+      - TZ=Asia/Bangkok
+      - HOST=0.0.0.0
+      - PORT=4501

@@ -1,0 +1,79 @@
+# ============================================================
+#  Casa Lapin e-Loyalty CRM — root .gitignore
+#  Keep STRICT. Protects secrets, credentials, and customer PII.
+#  Never loosen without checking what becomes trackable.
+# ============================================================
+
+# --- dependencies ---
+node_modules/
+
+# --- environment & secrets (NEVER commit) ---
+.env
+.env.*
+*.env
+.sms-real-count
+.jpoint-targets.json
+
+# --- tunnel / infra (frp/frpc.toml holds FRP_AUTH_TOKEN) ---
+frp/
+
+# --- build output ---
+.nuxt/
+dist/
+.output/
+.cache/
+
+# --- runtime app data: uploads + receipts (customer PII) ---
+files/
+
+# --- customer data / spreadsheets / exports ---
+*.xlsx
+*.xls
+*.csv
+
+# --- sensitive / handover docs & local-only notes ---
+*.local
+*.local.txt
+SECRETS-FROM-SOURCE.local.txt
+casa-eloyalty-handover.html
+*handover*
+JVC Crm.pdf
+1c5b7f98-6d8b-44cc-9643-35a229e5b5f0.txt
+
+# --- keys / certificates / db dumps (defensive — block before they exist) ---
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+*.keystore
+*.jks
+*.sqlite
+*.sqlite3
+*.db
+*.sql
+*.dump
+*.bak
+*.pid
+
+# --- editor / IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# --- test coverage ---
+coverage/
+
+# --- logs & OS cruft ---
+*.log
+.DS_Store
+Thumbs.db
+
+# --- local backups of removed code (recover from git history instead) ---
+_removed-deadcode-*/
+
+# --- tool / scratch dirs ---
+.archify/
+.handover-serve/

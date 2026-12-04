@@ -1,0 +1,16 @@
+const nodemailer = require('nodemailer')
+
+const transporter = nodemailer.createTransport({
+  pool: true,
+  host: 'smtp.office365.com',
+  port: 587,
+  secure: false,
+  auth: {
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS,
+  },
+  tls: { rejectUnauthorized: false },
+})
+transporter.verify().then(() => console.log('Connected to jvcmail')).catch(err => console.error('jvcmail error', err.message))
+
+module.exports = transporter

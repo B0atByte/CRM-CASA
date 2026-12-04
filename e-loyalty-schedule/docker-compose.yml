@@ -1,0 +1,15 @@
+version: '3.7'
+
+services:
+    e-loyalty-schedule:
+        build: .
+        hostname: e-loyalty-schedule
+        container_name: e-loyalty-schedule
+        restart: always
+        ports:
+            - '4506:4506'
+        volumes:
+            - ./logs:/app/logs
+            - ./public:/app/public
+        environment:
+            - TZ=Asia/Bangkok

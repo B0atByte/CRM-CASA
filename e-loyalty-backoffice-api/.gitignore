@@ -1,0 +1,17 @@
+# Dependency directories
+node_modules/
+package-lock.json
+contractpdf/
+contractpdf/flatten/
+contractpdf/buffer/
+files/contracts/*.pdf
+files/embedded_sign/*.pdf
+files/flatten/*.pdf
+files/sign/*.pdf
+pdfcompsign/
+pdfsign/
+resources/
+templatepdf/
+logs/
+.env
+files/

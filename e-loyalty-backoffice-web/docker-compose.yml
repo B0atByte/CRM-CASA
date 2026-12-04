@@ -1,0 +1,16 @@
+version: '3.7'
+
+services:
+  e-loyalty-backoffice:
+    build: .
+    image: e-loyalty-backoffice
+    container_name: e-loyalty-backoffice
+    restart: always
+    ports:
+      - '4504:4504'
+    environment:
+      - HOST=0.0.0.0
+      - PORT=4504
+    volumes:
+      - .:/app
+      - /app/node_modules

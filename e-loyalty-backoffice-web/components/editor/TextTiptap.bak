@@ -1,0 +1,81 @@
+<template>
+  <v-container>
+    <v-row>
+      <v-col cols="12">
+        <!-- Tiptap Editor -->
+        <editor-content :editor="editor" />
+      </v-col>
+      <v-col cols="12">
+        <v-toolbar flat color="white" class="toolbar">
+          <v-btn small @click="toggleBold">B</v-btn>
+          <v-btn small @click="toggleItalic">I</v-btn>
+          <v-btn small class="text-decoration-underline" @click="toggleUnderline">U</v-btn>
+          <v-btn small @click="toggleStrike">S</v-btn>
+          <v-btn small @click="toggleCode">Code</v-btn>
+          <v-btn small @click="toggleHighlight">Highlight</v-btn>
+          <v-btn small @click="toggleEmoji">😊</v-btn>
+          <v-btn small @click="setParagraph">P</v-btn>
+        </v-toolbar>
+      </v-col>
+
+      <!-- Toolbar 2: Structural and List Buttons -->
+      <v-col cols="12">
+        <v-toolbar flat color="white" class="toolbar">
+          <v-btn small @click="setHeading(1)">H1</v-btn>
+          <v-btn small @click="setHeading(2)">H2</v-btn>
+          <v-btn small @click="setHeading(3)">H3</v-btn>
+          <v-btn small @click="insertImage">🖼️</v-btn>
+          <v-btn small @click="insertLink">🔗</v-btn>
+          <v-btn small @click="insertBulletList">• List</v-btn>
+          <v-btn small @click="insertOrderedList">1. List</v-btn>
+          <v-btn small @click="clearFormatting">Clear</v-btn>
+        </v-toolbar>
+      </v-col>
+    </v-row>
+  </v-container>
+</template>
+
+<script>
+import { EditorContent, Editor } from "@tiptap/vue-2";
+import { StarterKit } from "@tiptap/starter-kit";
+
+export default {
+  components: {
+    "editor-content": EditorContent,
+  },
+  data() {
+    return {
+      editor: null,
+      fontSize: "16px", // Default font size
+      extensions: [StarterKit],
+      initialContent: "<p>Type something here...</p>",
+    };
+  },
+  mounted() {
+    this.editor = new Editor({
+      extensions: this.extensions,
+      content: this.initialContent,
+    });
+  },
+  methods: {
+    updateFontSize(size) {
+      this.editor.chain().focus().setTextStyle({ fontSize: size }).run();
+    },
+  },
+  beforeDestroy() {
+    if (this.editor) {
+      this.editor.destroy();
+    }
+  },
+};
+</script>
+
+<style scoped>
+.font-size-toggle {
+  display: flex;
+  flex-wrap: wrap;
+}
+.font-size-toggle .v-btn {
+  flex: 1 0 10%; /* Each button takes up 50% of the container width */
+}
+</style>

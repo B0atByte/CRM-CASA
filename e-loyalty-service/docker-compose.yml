@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  e-loyalty-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: e-loyalty-service
+    restart: always
+    ports:
+      - "4505:4505"
+    environment:
+      - TZ=Asia/Bangkok
+      - HOST=0.0.0.0
+      - PORT=4505

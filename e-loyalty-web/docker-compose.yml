@@ -1,0 +1,22 @@
+version: '3.7'
+
+services:
+  e-loyalty:
+    build:
+      context: .
+      args:
+        API_URL: ${API_URL}
+        API_URL_POOL: ${API_URL_POOL}
+        LINE_LIFF_ID: ${LINE_LIFF_ID}
+        ENV: ${ENV}
+    image: e-loyalty
+    container_name: e-loyalty
+    restart: always
+    ports:
+      - '4502:4502'
+    environment:
+      - HOST=0.0.0.0
+      - PORT=4502
+    volumes:
+      - .:/app
+      - /app/node_modules
