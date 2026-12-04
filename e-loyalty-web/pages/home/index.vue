@@ -3,7 +3,7 @@
     <Loading />
   </div>
   <div v-else class="warpper">
-    <div @click="$router.push('/redeem')" class="icon-qr-reader">
+    <div @click="open_redeem" class="icon-qr-reader">
       <!-- <v-icon style="color:#fff;">mdi-keyboard-backspace</v-icon> -->
       
       <div style="width:18px" class="d-flex">
@@ -269,6 +269,32 @@
         </v-carousel>
       </div>
     </div>
+
+    <!-- popup กรอกรหัสคูปอง (bottom sheet เด้งขึ้นจากล่าง) -->
+    <div v-if="redeem_dialog" class="redeem-overlay" @click.self="close_redeem">
+      <div class="redeem-sheet">
+        <div class="redeem-handle"></div>
+        <div class="redeem-icon">
+          <v-icon size="30" color="#5CA376">mdi-ticket-confirmation-outline</v-icon>
+        </div>
+        <span class="redeem-title">กรอกรหัสคูปอง</span>
+        <span class="redeem-sub">ใส่รหัสที่ได้รับ เพื่อรับคูปองหรือสิทธิพิเศษ</span>
+        <input
+          class="redeem-input"
+          v-model="redeem_code"
+          placeholder="กรอกรหัสที่นี่"
+          autocomplete="off"
+          @input="redeem_error = ''"
+          @keyup.enter="submit_redeem"
+        >
+        <span v-if="redeem_error" class="redeem-err">{{ redeem_error }}</span>
+        <v-btn block depressed class="redeem-btn-primary" @click="submit_redeem">ใช้รหัส</v-btn>
+        <div class="redeem-or"><span>หรือ</span></div>
+        <v-btn block depressed outlined class="redeem-btn-secondary" @click="go_scan">
+          <v-icon size="20" class="me-2">mdi-qrcode-scan</v-icon> สแกน QR
+        </v-btn>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -302,7 +328,10 @@ export default {
       next: null,
       prev: null,
       coupon_idex: 1,
-      can_slide: true
+      can_slide: true,
+      redeem_dialog: false,
+      redeem_code: '',
+      redeem_error: ''
     };
   },
   computed: {
@@ -317,6 +346,50 @@ export default {
       "set_close_error_dialog_jpoint",
     ]),
     ...mapActions("user", ["set_profile", "set_profile_jpoint", "set_point_amount","set_connect_jpoint", "set_type", "set_landing", "set_result_connect_jpoint"]),
+    open_redeem() {
+      this.redeem_code = ''
+      this.redeem_error = ''
+      this.redeem_dialog = true
+    },
+    close_redeem() {
+      this.redeem_dialog = false
+    },
+    go_scan() {
+      this.redeem_dialog = false
+      this.$router.push('/redeem/scan')
+    },
+    async submit_redeem() {
+      if (this.redeem_code === '') {
+        this.redeem_error = 'กรุณากรอกคูปองโค๊ด'
+        return
+      }
+      try {
+        const res = await this.$axios.post('/coupon/search_coupon', { coupon_code: this.redeem_code })
+        let data = res.data.data
+        if (res.data.status_code === 404) {
+          this.redeem_error = 'ไม่พบข้อมูลรหัสคูปอง หรือ รหัสนี้ถูกใช้ไปแล้ว'
+          return
+        }
+        if (res.data.status_code === 40009) {
+          this.redeem_error = 'พ้อยท์ของท่านไม่เพียงพอ'
+          return
+        }
+        if (res.data.status_code === 40010) {
+          this.redeem_error = 'คูปองหมดอายุ'
+          return
+        }
+        if (data.type === 'item') {
+          return this.$router.push('/coupon')
+        }
+        if (data.type === 'card') {
+          return this.$router.push(`/profile/card/${data.member_card.CARD_ID}`)
+        }
+        this.$router.push(`/privilege/${data.coupon.COUPON_ID}`)
+      } catch (error) {
+        console.log(error)
+        this.redeem_error = 'ไม่พบข้อมูลรหัสคูปอง'
+      }
+    },
     async initial() {
       try {
         this.loading = true
@@ -741,5 +814,131 @@ img {
   80% { transform: translate(-1px, -1px) rotate(1deg); }
   90% { transform: translate(1px, 2px) rotate(0deg); }
   100% { transform: translate(1px, -2px) rotate(-1deg); }
+}
+
+/* popup กรอกรหัสคูปอง (bottom sheet) */
+.redeem-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.35);
+  z-index: 300;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: redeem-fade 0.2s ease;
+}
+.redeem-sheet {
+  width: 100%;
+  max-width: 700px;
+  background: #ffffff;
+  border-radius: 28px 28px 0 0;
+  padding: 10px 22px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: redeem-up 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.redeem-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 4px;
+  background: #e2e8e0;
+  margin: 2px 0 14px;
+}
+.redeem-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #EAF4EA;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+.redeem-title {
+  font-family: 'LINE Seed Sans TH App', sans-serif !important;
+  font-size: 19px;
+  font-weight: 700;
+  color: #222222;
+}
+.redeem-sub {
+  font-family: 'LINE Seed Sans TH App', sans-serif !important;
+  font-size: 13px;
+  color: #8a958a;
+  margin-top: 5px;
+  margin-bottom: 18px;
+  text-align: center;
+}
+.redeem-input {
+  width: 100%;
+  height: 52px;
+  border: 1.5px solid #E3E8E1;
+  background: #FAFBFA;
+  border-radius: 12px;
+  padding: 0 16px;
+  font-size: 16px;
+  text-align: center;
+  letter-spacing: 1px;
+  font-family: 'LINE Seed Sans TH App', sans-serif !important;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.redeem-input:focus {
+  outline: none;
+  border-color: #90C897;
+  background: #ffffff;
+}
+.redeem-input::placeholder {
+  color: #aab3a5;
+  letter-spacing: normal;
+}
+.redeem-err {
+  color: #d64545;
+  font-size: 12px;
+  align-self: flex-start;
+  margin-top: 8px;
+}
+.redeem-btn-primary {
+  width: 100% !important;
+  height: 50px !important;
+  border-radius: 14px !important;
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  margin-top: 16px;
+}
+.redeem-or {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  color: #aab3a5;
+  font-size: 12px;
+  margin: 14px 0 10px;
+}
+.redeem-or::before,
+.redeem-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #ebefe9;
+}
+.redeem-or span { padding: 0 12px; }
+.redeem-btn-secondary {
+  width: 100% !important;
+  height: 48px !important;
+  border-radius: 14px !important;
+  border: 1.5px solid #d9d9d9 !important;
+  color: #262626 !important;
+  background: #ffffff !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+}
+@keyframes redeem-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes redeem-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
 }
 </style>
