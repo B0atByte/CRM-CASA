@@ -60,63 +60,63 @@ export default {
       this.$remoteLog('[INDEX] autoLogin start');
       try {
         this.loading = true;
-        let ref_key = (localStorage.getItem('ref_code') || "") + (this.line_user_id || "");
 
-        if ( ref_key && ref_key == localStorage.getItem('otp_ref_with_line_user_id') ) {
-          var res = await this.$auth.loginWith("local", {
-            data: {
-              "social_id": "LINE",
-              "ref_code": localStorage.getItem('ref_code' ) || "",
-              "uuid": this.getLineToken()
-            }
-          });
-          this.$remoteLog('[INDEX] auth login success');
-          const data = res.data.data
-          
-          if ( data.is_member ) {
-            const profile = data.profile
-            this.SET_VERIFY_DATA({
-              EMAIL: profile.EMAIL,
-              MOBILE_NO: profile.MOBILE_NO,
-              FIRST_NAME: profile.FIRST_NAME,
-              LAST_NAME: profile.LAST_NAME,
-              ID_CARD: profile.ID_CARD,
-              BIRTHDATE: profile.BIRTHDATE,
-              SOCIAL_ID: "LINE",
-              UID: this.getLineToken(),
-              GENDER: profile.GENDER,
-            })
-
-            this.SET_PREPARE_OTP_DATA({
-              idcard: profile.ID_CARD,
-              mobile: profile.MobileNo,
-              otp_ref: localStorage.getItem('ref_code' ),
-            });
-
-            if (profile.CONNECT_JPOINT) {
-              let res_verify = await this.$axios.post(`/auth/verify_phone_number_and_identity`, {
-                id_type : profile.ID_TYPE,
-                id_card : profile.ID_CARD,
-                phone_number : profile.MOBILE_NO,
-                passport : profile.PASSPORT_NO
-              })
-              let verify_data = res_verify.data
-              if (verify_data.status && verify_data.status_code === 200) {
-                this.SET_PROFILE(verify_data.data)
-              } else {
-                return this.$router.push('/verify_phone')
-              }
-            }
-            return this.$router.push('/home');
-          } else {
-            localStorage.setItem('ref_code', '' )
-            localStorage.setItem('otp_ref_with_line_user_id', '' )
-            return this.$router.push('/verify_phone')
+        // Always try to log in with the current LINE identity.
+        // The backend logs returning members in by their already-linked LINE UID
+        // (no OTP); only brand-new / unlinked LINE accounts get "Not Member" and
+        // fall through to /verify_phone. (Was gated on a stored OTP ref matching
+        // -> members had to redo OTP every single time they opened the CRM.)
+        var res = await this.$auth.loginWith("local", {
+          data: {
+            "social_id": "LINE",
+            "ref_code": localStorage.getItem('ref_code' ) || "",
+            "uuid": this.getLineToken()
           }
+        });
+        this.$remoteLog('[INDEX] auth login success');
+        const data = res.data.data
+
+        if ( data && data.is_member ) {
+          const profile = data.profile
+          this.SET_VERIFY_DATA({
+            EMAIL: profile.EMAIL,
+            MOBILE_NO: profile.MOBILE_NO,
+            FIRST_NAME: profile.FIRST_NAME,
+            LAST_NAME: profile.LAST_NAME,
+            ID_CARD: profile.ID_CARD,
+            BIRTHDATE: profile.BIRTHDATE,
+            SOCIAL_ID: "LINE",
+            UID: this.getLineToken(),
+            GENDER: profile.GENDER,
+          })
+
+          this.SET_PREPARE_OTP_DATA({
+            idcard: profile.ID_CARD,
+            mobile: profile.MobileNo,
+            otp_ref: localStorage.getItem('ref_code' ),
+          });
+
+          if (profile.CONNECT_JPOINT) {
+            let res_verify = await this.$axios.post(`/auth/verify_phone_number_and_identity`, {
+              id_type : profile.ID_TYPE,
+              id_card : profile.ID_CARD,
+              phone_number : profile.MOBILE_NO,
+              passport : profile.PASSPORT_NO
+            })
+            let verify_data = res_verify.data
+            if (verify_data.status && verify_data.status_code === 200) {
+              this.SET_PROFILE(verify_data.data)
+            } else {
+              return this.$router.push('/verify_phone')
+            }
+          }
+          return this.$router.push('/home');
         } else {
+          localStorage.setItem('ref_code', '' )
+          localStorage.setItem('otp_ref_with_line_user_id', '' )
           return this.$router.push('/verify_phone')
         }
-        
+
       } catch (error) {
         this.$remoteLog('[INDEX] autoLogin error: ' + error.message);
         this.$router.push('/verify_phone')

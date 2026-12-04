@@ -71,71 +71,78 @@ module.exports.login = async (req, res) => {
     }
     console.log('decode_uuid : ',decode_uuid);
     const ref_code = req.body.ref_code ?? null;
+    const social_id = req.body.social_id;
 
-    const sms_verify = await SMS_VERIFY.findOne({
-      where: {
-        REF_CODE: ref_code,
-        VERIFY_STATUS: true,
+    // Two ways to log in:
+    //  (A) Fresh OTP: a verified SMS_VERIFY row for ref_code -> look up the
+    //      profile by that phone and (re)link this LINE UID to it. Used on
+    //      first sign-up / phone (re)verification.
+    //  (B) Returning member: no fresh OTP, but this LINE account is already
+    //      linked to a profile (PROFILE_ACCOUNT with matching SOCIAL_ID + UID).
+    //      Log in straight away so members don't have to re-OTP every time they
+    //      open the CRM. OTP stays required only for first-time linking.
+    //      In production the LINE token is signature/audience-verified
+    //      (verify_line_id_token), so decode_uuid.sub is an authentic identity.
+    const sms_verify = ref_code
+      ? await SMS_VERIFY.findOne({ where: { REF_CODE: ref_code, VERIFY_STATUS: true } })
+      : null;
+
+    let resolved_profile_id = null;
+
+    if (sms_verify) {
+      // --- (A) OTP path: link / verify by phone ---
+      const profile = await PROFILE.findOne({ where: { MOBILE_NO: sms_verify.MOBILE_NO } });
+      console.log('profile ', JSON.parse(JSON.stringify(profile)));
+
+      if (!profile) {
+        return res.send(new ErrorResponse(false, 404, 'Not Member'))
       }
-    });
 
-    if(!sms_verify){
-      return res.send(new ErrorResponse(false, 400, 'Not Member'))
+      let check_exist_profile = await PROFILE_ACCOUNT.findOne({
+        where: { PROFILE_ID: profile.PROFILE_ID },
+      });
+      console.log('check_exist_profile ', JSON.parse(JSON.stringify(check_exist_profile)));
+
+      if (check_exist_profile && check_exist_profile.UID !== decode_uuid.sub) {
+        console.log('check_exist_profile.UID !== decode_uuid.sub');
+        await PROFILE_ACCOUNT.update({ UID: decode_uuid.sub, RENEW_UID: true }, {
+          where: { PROFILE_ACCOUNT_ID: check_exist_profile.PROFILE_ACCOUNT_ID }
+        })
+      }
+
+      const profile_account = await PROFILE_ACCOUNT.findAll({
+        where: { SOCIAL_ID: social_id, UID: decode_uuid.sub },
+        attributes: ["PROFILE_ID"]
+      });
+      console.log('profile_account ', JSON.parse(JSON.stringify(profile_account)));
+
+      const find_profile = profile_account.find(item => item.PROFILE_ID == profile.PROFILE_ID);
+      if (!find_profile) {
+        return res.send(new ErrorResponse(false, 400, 'Not Member'))
+      }
+      resolved_profile_id = find_profile.PROFILE_ID;
+    } else {
+      // --- (B) Returning member by linked LINE UID (no OTP) ---
+      const linked = await PROFILE_ACCOUNT.findOne({
+        where: { SOCIAL_ID: social_id, UID: decode_uuid.sub },
+        attributes: ["PROFILE_ID"]
+      });
+      console.log('linked by UID ', JSON.parse(JSON.stringify(linked)));
+      if (!linked) {
+        // this LINE account isn't linked yet -> client sends them to verify_phone
+        return res.send(new ErrorResponse(false, 400, 'Not Member'))
+      }
+      resolved_profile_id = linked.PROFILE_ID;
     }
 
-    const profile = await PROFILE.findOne({where:{
-      MOBILE_NO: sms_verify.MOBILE_NO,
-      // [Op.or]: [
-      //   { ID_CARD: sms_verify.ID_CARD }, 
-      //   { ID_CARD: null }
-      // ]
-    }});
-    console.log('profile ',JSON.parse(JSON.stringify(profile)));
-
-    if(!profile){
-      return res.send(new ErrorResponse(false, 404, 'Not Member'))
-    }
-
-    let check_exist_profile = await PROFILE_ACCOUNT.findOne({
-      where: {
-        PROFILE_ID: profile.PROFILE_ID,
-      },
-    });
-    console.log('check_exist_profile ',JSON.parse(JSON.stringify(check_exist_profile)));
-
-    if (check_exist_profile.UID !== decode_uuid.sub) {
-      console.log('check_exist_profile.UID !== decode_uuid.sub');
-
-      await PROFILE_ACCOUNT.update({ UID: decode_uuid.sub, RENEW_UID : true },{ where : {
-        PROFILE_ACCOUNT_ID : check_exist_profile.PROFILE_ACCOUNT_ID
-      }})
-      
-    }
-
-    const profile_account = await PROFILE_ACCOUNT.findAll({
-      where: {
-        SOCIAL_ID: req.body.social_id,
-        UID: decode_uuid.sub
-      },
-      attributes: ["PROFILE_ID"]
-    });
-
-    console.log('profile_account ',JSON.parse(JSON.stringify(profile_account)));
-
-    const find_profile = profile_account.find(item => item.PROFILE_ID == profile.PROFILE_ID);
-
-    if(!find_profile){
-      return res.send(new ErrorResponse(false, 400, 'Not Member'))
-    }
-
-		let access_token = jwt.sign({ sub: profile.PROFILE_ID }, process.env.JWT_TOKEN, { expiresIn: "90 days" })
+		let access_token = jwt.sign({ sub: resolved_profile_id }, process.env.JWT_TOKEN, { expiresIn: "90 days" })
 
 
     const decodeAccess_token = jwt.decode(access_token);
     console.log('decodeAccess_token : ',decodeAccess_token);
-    console.log('find_profile.PROFILE_ID : ',find_profile.PROFILE_ID);
+    console.log('resolved_profile_id : ',resolved_profile_id);
 
-    const profile_user = await PROFILE.findByPk(find_profile.PROFILE_ID)
+    const profile_user = await PROFILE.findByPk(resolved_profile_id)
 
     if (profile_user.PROFILE_REF_CODE === '' || profile_user.PROFILE_REF_CODE === null) {
       profile_user.PROFILE_REF_CODE = await generate_code(8)
