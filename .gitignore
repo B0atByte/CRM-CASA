@@ -14,6 +14,10 @@ node_modules/
 .sms-real-count
 .jpoint-targets.json
 
+# --- local stub runtime state (mutated by the running app, not source) ---
+local-jpoint-stub.members.json
+**/local-jpoint-stub.members.json
+
 # --- tunnel / infra (frp/frpc.toml holds FRP_AUTH_TOKEN) ---
 frp/
 
